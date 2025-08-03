@@ -1,229 +1,216 @@
 const API_URL = "http://localhost:5000";
 
-// Load Books
+// ==================== BOOK LIST ====================
 function fetchBooks() {
     fetch(`${API_URL}/books`)
         .then(res => res.json())
         .then(books => {
             const bookList = document.getElementById('bookList');
             bookList.innerHTML = "";
-            
+
             books.forEach(book => {
-                const card = document.createElement('div');
-                card.classList.add('book-card');
-                card.innerHTML = `
-                    <img src="images/${book.image}" alt="${book.title}">
-                    <h3>${book.title}</h3>
-                    <p>By ${book.author}</p>
-                    <p><strong>₹${book.price}</strong></p>
-                    <button onclick="addToCart(${book.id})">Add to Cart</button>
-                    <button onclick="buyBook(${book.id})">Buy Now</button>
+                bookList.innerHTML += `
+                    <div class="book-card">
+                        <img src="images/${book.image}" alt="${book.title}">
+                        <h3>${book.title}</h3>
+                        <p>By ${book.author}</p>
+                        <p><strong>₹${book.price}</strong></p>
+                        <button onclick="addToCart(${book.id})">Add to Cart</button>
+                        <button onclick="buyBook(${book.id})">Buy Now</button>
+                    </div>
                 `;
-                bookList.appendChild(card);
             });
         });
 }
 
-// Add to Cart
-function addToCart(bookId) {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return alert("Please login first!");
-
-    fetch(`${API_URL}/cart/add`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, bookId })
-    })
-    .then(res => res.json())
-    .then(() => alert("Book added to cart!"));
-}
-
-// Buy Now
-function buyBook(bookId) {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return alert("Please login first!");
-    localStorage.setItem('pendingBookId', bookId);
-    document.getElementById('paymentModal').style.display = 'flex';
-}
-
-// Fetch Cart
+// ==================== CART ====================
 function fetchCart() {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return alert("Please login first!");
+    const userId = getUserId();
+    if (!userId) return;
 
     fetch(`${API_URL}/cart/${userId}`)
         .then(res => res.json())
         .then(items => {
             const cartItems = document.getElementById('cartItems');
             cartItems.innerHTML = "";
+
             items.forEach(book => {
-                const card = document.createElement('div');
-                card.classList.add('cart-card');
-                card.innerHTML = `
-                    <img src="images/${book.image}" alt="${book.title}">
-                    <h3>${book.title}</h3>
-                    <p>By ${book.author}</p>
-                    <p><strong>₹${book.price}</strong></p>
-                    <button onclick="buyBook(${book.id})">Buy Now</button>
-                    <button onclick="removeFromCart(${book.id})">Uncart</button>
+                cartItems.innerHTML += `
+                    <div class="cart-card">
+                        <img src="images/${book.image}" alt="${book.title}">
+                        <h3>${book.title}</h3>
+                        <p>By ${book.author}</p>
+                        <p><strong>₹${book.price}</strong></p>
+                        <button onclick="buyBook(${book.id})">Buy Now</button>
+                        <button onclick="removeFromCart(${book.id})">Uncart</button>
+                    </div>
                 `;
-                
-                cartItems.appendChild(card);
             });
         });
 }
 
-// Buy All
+// ==================== CART ACTIONS ====================
+function addToCart(bookId) {
+    const userId = getUserId();
+    if (!userId) return;
+
+    fetch(`${API_URL}/cart/add`, postJSON({ userId, bookId }))
+        .then(res => res.json())
+        .then(() => alert("Book added to cart!"));
+}
+
+function removeFromCart(bookId) {
+    const userId = getUserId();
+    if (!userId) return;
+
+    fetch(`${API_URL}/cart/remove`, postJSON({ userId, bookId }))
+        .then(res => res.json())
+        .then(() => {
+            alert("Item removed from cart!");
+            fetchCart();
+        })
+        .catch(err => console.error("Error removing from cart:", err));
+}
+
+// ==================== BUY ====================
+function buyBook(bookId) {
+    const userId = getUserId();
+    if (!userId) return;
+
+    localStorage.setItem('pendingBookId', bookId);
+    showModal('paymentModal');
+}
+
 function buyAll() {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return alert("Please login first!");
+    const userId = getUserId();
+    if (!userId) return;
+
     localStorage.setItem('pendingBookId', 'ALL');
-    document.getElementById('paymentModal').style.display = 'flex';
+    showModal('paymentModal');
 }
 
-// Toggle Payment Fields
+// ==================== PAYMENT ====================
 function togglePaymentFields() {
-    let method = document.getElementById('paymentMethod').value;
-    document.getElementById('upiId').style.display = (method === 'upi') ? 'block' : 'none';
-    document.getElementById('cardNumber').style.display = (method === 'card') ? 'block' : 'none';
-    document.getElementById('cardName').style.display = (method === 'card') ? 'block' : 'none';
-    document.getElementById('cardExpiry').style.display = (method === 'card') ? 'block' : 'none';
-    document.getElementById('cardCVV').style.display = (method === 'card') ? 'block' : 'none';
+    const method = document.getElementById('paymentMethod').value;
+    const isUPI = (method === 'upi');
+    const isCard = (method === 'card');
+
+    document.getElementById('upiId').style.display = isUPI ? 'block' : 'none';
+    ['cardNumber', 'cardName', 'cardExpiry', 'cardCVV']
+        .forEach(id => document.getElementById(id).style.display = isCard ? 'block' : 'none');
 }
 
-// Process Payment
 function processPayment() {
-    let method = document.getElementById('paymentMethod').value;
+    const method = document.getElementById('paymentMethod').value;
     if (!method) return alert("Please select a payment method!");
-    if (method === 'upi' && !document.getElementById('upiId').value.trim()) {
-        return alert("Please enter UPI ID!");
-    }
-    if (method === 'card' && (!document.getElementById('cardNumber').value.trim() || !document.getElementById('cardName').value.trim())) {
+
+    if (method === 'upi' && !val('upiId')) return alert("Please enter UPI ID!");
+    if (method === 'card' && (!val('cardNumber') || !val('cardName'))) {
         return alert("Please fill in all card details!");
     }
 
-    document.getElementById('paymentModal').style.display = 'none';
-    let successBox = document.getElementById('paymentSuccess');
-    successBox.style.display = 'block';
+    hideModal('paymentModal');
+    showModal('paymentSuccess');
 
     setTimeout(() => {
-        let userId = localStorage.getItem('userId');
-        let bookId = localStorage.getItem('pendingBookId');
+        const userId = getUserId();
+        const bookId = localStorage.getItem('pendingBookId');
 
         if (bookId === 'ALL') {
             fetch(`${API_URL}/cart/${userId}`)
                 .then(res => res.json())
-                .then(items => {
-                    items.forEach(book => {
-                        fetch(`${API_URL}/cart/buy`, {
-                            method: "POST",
-                            headers: { "Content-Type": "application/json" },
-                            body: JSON.stringify({ userId, bookId: book.id })
-                        });
-                    });
-                });
+                .then(items => items.forEach(b => 
+                    fetch(`${API_URL}/cart/buy`, postJSON({ userId, bookId: b.id }))
+                ));
         } else {
-            fetch(`${API_URL}/cart/buy`, {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ userId, bookId })
-            });
+            fetch(`${API_URL}/cart/buy`, postJSON({ userId, bookId }));
         }
 
         setTimeout(() => {
-            successBox.style.display = 'none';
+            hideModal('paymentSuccess');
             alert("Payment & Purchase Successful!");
         }, 2000);
 
     }, 1000);
 }
 
-// Login
+// ==================== AUTH ====================
 function loginUser(e) {
     e.preventDefault();
-    const username = document.getElementById('username').value.trim();
-    const password = document.getElementById('password').value.trim();
+    const username = val('username');
+    const password = val('password');
 
-    fetch(`${API_URL}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.userId) {
-            localStorage.setItem('userId', data.userId);
-            alert("Login successful!");
-            window.location.href = "index.html";
-        } else {
-            alert("Invalid credentials!");
-        }
-    });
+    fetch(`${API_URL}/auth/login`, postJSON({ username, password }))
+        .then(res => res.json())
+        .then(data => {
+            if (data.userId) {
+                localStorage.setItem('userId', data.userId);
+                alert("Login successful!");
+                window.location.href = "index.html";
+            } else {
+                alert("Invalid credentials!");
+            }
+        });
 }
 
-// Register form toggle (for login.html)
-// Toggle between Login & Register
+function registerUser(e) {
+    e.preventDefault();
+    const username = val('regUsername');
+    const email = val('regEmail');
+    const password = val('regPassword');
+
+    fetch(`${API_URL}/auth/register`, postJSON({ username, password, email }))
+        .then(res => res.json())
+        .then(data => {
+            if (data.message) {
+                alert("Registration successful! You can now login.");
+                toggleAuth();
+            } else {
+                alert("Error: " + (data.error || "Registration failed"));
+            }
+        })
+        .catch(err => console.error("Error registering:", err));
+}
+
 function toggleAuth() {
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
     const toggleText = document.querySelector('.auth-toggle');
     const formTitle = document.getElementById('formTitle');
 
-    if (loginForm.style.display === 'none') {
-        loginForm.style.display = 'block';
-        registerForm.style.display = 'none';
-        toggleText.innerHTML = "Don't have an account? Register";
-        formTitle.innerHTML = "Login";
-    } else {
-        loginForm.style.display = 'none';
-        registerForm.style.display = 'block';
-        toggleText.innerHTML = "Already have an account? Login";
-        formTitle.innerHTML = "Register";
-    }
+    const isLoginVisible = loginForm.style.display !== 'none';
+    loginForm.style.display = isLoginVisible ? 'none' : 'block';
+    registerForm.style.display = isLoginVisible ? 'block' : 'none';
+    toggleText.innerHTML = isLoginVisible
+        ? "Already have an account? Login"
+        : "Don't have an account? Register";
+    formTitle.innerHTML = isLoginVisible ? "Register" : "Login";
 }
 
-// Register User
-function registerUser(e) {
-    e.preventDefault();
-    const username = document.getElementById('regUsername').value.trim();
-    const email = document.getElementById('regEmail').value.trim();
-    const password = document.getElementById('regPassword').value.trim();
+// ==================== HELPERS ====================
+function getUserId() {
+    const id = localStorage.getItem('userId');
+    if (!id) alert("Please login first!");
+    return id;
+}
 
-    fetch(`${API_URL}/auth/register`, {
+function val(id) {
+    return document.getElementById(id).value.trim();
+}
+
+function postJSON(data) {
+    return {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, email })
-    })
-    .then(res => res.json())
-    .then(data => {
-        if (data.message) {
-            alert("Registration successful! You can now login.");
-            toggleAuth(); // Switch back to login form
-        } else {
-            alert("Error: " + (data.error || "Registration failed"));
-        }
-    })
-    .catch(err => console.error("Error registering:", err));
+        body: JSON.stringify(data)
+    };
 }
 
-function closePaymentModal() {
-    document.getElementById('paymentModal').style.display = 'none';
-}
-function removeFromCart(bookId) {
-    const userId = localStorage.getItem('userId');
-    if (!userId) return alert("Please login first!");
-
-    fetch(`${API_URL}/cart/remove`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ userId, bookId })
-    })
-    .then(res => res.json())
-    .then(() => {
-        alert("Item removed from cart!");
-        fetchCart(); // Refresh cart display
-    })
-    .catch(err => console.error("Error removing from cart:", err));
+function showModal(id) {
+    document.getElementById(id).style.display = 'flex';
 }
 
+function hideModal(id) {
+    document.getElementById(id).style.display = 'none';
+}
 
