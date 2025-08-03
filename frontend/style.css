@@ -1,0 +1,348 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+/* Navbar */
+.navbar {
+        display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 17px 22px;
+    background: rgb(0 0 0 / 75%);
+    color: white;
+    position: fixed;
+    top: 0;
+    width: 98%;
+    z-index: 104;
+    font-size: 22px;
+}
+
+.navbar .logo {
+    font-size: 23px;
+    font-weight: bold;
+}
+
+.navbar nav a {
+    color: white;
+    margin-left: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.navbar nav a:hover {
+    text-decoration: underline;
+}
+
+/* Hero Section */
+.hero {
+    height: 310px;
+    background: url('/book.jpeg') no-repeat center center/cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: white;
+    padding-top: 60px;
+}
+
+.hero-content {
+    background: rgba(0,0,0,0.5);
+    padding: 20px 40px;
+    border-radius: 10px;
+}
+
+.hero-content h1 {
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.hero-content p {
+    font-size: 18px;
+    margin-bottom: 20px;
+}
+
+.hero-content button {
+    background: #ff6600;
+    color: white;
+    padding: 10px 20px;
+    border: none;
+    font-size: 16px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.hero-content button:hover {
+    background: #e65c00;
+}
+
+.glow-separator {
+    height: 10px;
+    width: 100%;
+    background: linear-gradient(to right, yellow, black);
+    margin-top: -5px;
+    border-radius: 0; /* removes carving/curve */
+    box-shadow: 0 0 15px rgba(255, 215, 0, 0.8); /* yellow glow */
+}
+
+.head {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: bold;
+    margin-top: 30px;
+    margin-bottom: 10px;
+    color: #222;
+    letter-spacing: 1px;
+}
+
+
+/* Book Cards */
+/* Book List Grid */
+.book-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); /* responsive grid */
+    gap: 20px;
+    padding: 38px;
+    max-width: 1460px;
+    margin: auto;
+    background-color: black;
+}
+
+/* Individual Book Card */
+.book-card {
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    text-align: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    padding-bottom: 15px;
+}
+
+.book-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+}
+
+/* Book Image */
+.book-card img {
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-bottom: 1px solid #eee;
+}
+
+/* Book Title */
+.book-card h3 {
+    font-size: 18px;
+    margin: 10px 0 5px;
+}
+
+/* Book Author */
+.book-card p {
+    color: #555;
+    font-size: 14px;
+    margin: 5px 0;
+}
+
+/* Price */
+.book-card strong {
+    color: #ff6600;
+    font-size: 16px;
+}
+
+/* Buttons */
+.book-card button {
+    background: #ff6600;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    margin: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background 0.3s ease;
+}
+
+.book-card button:hover {
+    background: #e65c00;
+}
+/* Login Page Hero */
+.login-hero {
+    height: 100vh;
+    background: url('your-login-bg.jpg') no-repeat center center/cover;
+}
+
+/* Login Form */
+.hero-content form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.hero-content input {
+    padding: 10px;
+    border-radius: 5px;
+    border: none;
+}
+
+.hero-content button {
+    background: #ff6600;
+    color: white;
+    padding: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.hero-content button:hover {
+    background: #e65c00;
+}
+
+/* Cart Page */
+.cart-section {
+    padding: 100px 40px 40px;
+    background: #f9f9f9;
+    min-height: 100vh;
+}
+
+.cart-section h1 {
+    margin-bottom: 20px;
+}
+
+.cart-items {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.cart-card {
+    background: white;
+    border-radius: 10px;
+    padding: 15px;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    text-align: center;
+}
+
+.cart-card img {
+    max-width: 100%;
+    height: 200px;
+    border-radius: 8px;
+}
+
+.cart-card h3 {
+    color: #333;
+}
+
+.cart-card p {
+    color: #666;
+}
+
+.cart-card button {
+    background: #ff6600;
+    color: white;
+    padding: 10px 15px;
+    border: none;
+    margin-top: 10px;
+    cursor: pointer;
+    border-radius: 5px;
+}
+
+.cart-card button:hover {
+    background: #e65c00;
+}
+
+/* Cart Actions */
+.cart-actions {
+    margin-top: 20px;
+    text-align: right;
+}
+
+.cart-actions button {
+    background: green;
+    color: white;
+    padding: 12px 20px;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+}
+/* Payment Modal */
+.payment-modal {
+    display: none; /* hidden by default */
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.6);
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+}
+
+.payment-content {
+    background: #fff;
+    padding: 25px;
+    border-radius: 10px;
+    width: 300px;
+    text-align: center;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+}
+
+.payment-content h2 {
+    margin-bottom: 15px;
+}
+
+.payment-content select,
+.payment-content input {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+}
+
+.payment-content button {
+    background: #ff6600;
+    color: white;
+    padding: 10px 15px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.payment-content button:hover {
+    background: #e65c00;
+}
+
+/* Success Animation */
+.success-animation {
+    display: none; /* hidden by default */
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,255,0,0.2);
+    justify-content: center;
+    align-items: center;
+    z-index: 1100;
+    flex-direction: column;
+}
+
+.checkmark {
+    font-size: 50px;
+    color: green;
+    font-weight: bold;
+    animation: pop 0.5s ease;
+}
+
+@keyframes pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.success-animation h3 {
+    margin-top: 10px;
+    color: green;
+}

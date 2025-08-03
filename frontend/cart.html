@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cart - My Bookstore</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Navbar -->
+<header class="navbar">
+    <div class="logo">📚 MyBookstore</div>
+    <nav>
+        <a href="cart.html">🛒 Cart</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<!-- Cart Section -->
+<section class="cart-section">
+    <h1>Your Shopping Cart</h1>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-actions">
+        <button onclick="buyAll()">Buy All</button>
+    </div>
+</section>
+
+<!-- Payment Modal -->
+<div class="payment-modal" id="paymentModal">
+    <div class="payment-content">
+        <h2>Payment</h2>
+        <select id="paymentMethod" onchange="togglePaymentFields()">
+            <option value="">Select Payment Method</option>
+            <option value="upi">UPI</option>
+            <option value="card">Card</option>
+        </select>
+
+        <!-- UPI -->
+        <input type="text" id="upiId" placeholder="Enter UPI ID" style="display:none">
+
+        <!-- Card -->
+        <input type="text" id="cardNumber" placeholder="Card Number" style="display:none">
+        <input type="text" id="cardName" placeholder="Card Holder Name" style="display:none">
+        <input type="text" id="cardExpiry" placeholder="MM/YY" style="display:none">
+        <input type="text" id="cardCVV" placeholder="CVV" style="display:none">
+
+        <button onclick="processPayment()">Pay Now</button>
+    </div>
+</div>
+
+<!-- Payment Success Animation -->
+<div class="success-animation" id="paymentSuccess">
+    <div class="checkmark">✔</div>
+    <h3>Payment Successful!</h3>
+</div>
+
+<script src="script.js"></script>
+<script>
+    fetchCart();
+</script>
+</body>
+</html>
